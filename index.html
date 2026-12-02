@@ -70,6 +70,12 @@ h2{font-size:15px;margin:0 0 8px}
 #lkp button:active{background:rgba(255,255,255,.38)}
 .lr{display:flex;gap:16px;flex-wrap:wrap;justify-content:center}.lr button{background:none;border:0;color:#fff;text-decoration:underline;font-size:15px;padding:8px}
 .sk{display:grid;grid-template-columns:1fr 1fr;gap:8px}.sk button{padding:12px;border-radius:10px;font-weight:700;font-size:15px;border:1px solid var(--ac);background:var(--ac);color:#fff}
+html,body{overscroll-behavior-y:none}
+#rc{position:fixed;inset:0;z-index:60;background:linear-gradient(135deg,#2f3fd6,#6d28d9);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center}
+#rcc{font-size:38px;font-weight:900;letter-spacing:.12em}.rcs{font-size:14px;max-width:320px;opacity:.92}
+#rok{padding:12px 22px;border-radius:12px;border:0;background:#fff;color:#4f3fd8;font-weight:800;font-size:16px}
+#rp{display:flex;flex-direction:column;gap:8px;width:270px}#rp input{text-align:center;letter-spacing:.2em;margin:0}
+#rp button{padding:11px;border-radius:10px;border:0;background:rgba(255,255,255,.2);color:#fff;font-weight:700;font-size:15px}#rp #rgo{background:#fff;color:#4f3fd8}
 #rep{display:none}
 @media print{body>*:not(#rep){display:none!important}#rep{display:block!important;color:#000;font:13px/1.4 system-ui,sans-serif}body{background:#fff}
 #rep .rh{background:#4f3fd8;color:#fff;padding:14px;border-radius:8px;margin-bottom:12px;-webkit-print-color-adjust:exact;print-color-adjust:exact}#rep .rh b{display:block;font-size:26px;font-weight:900;letter-spacing:.04em}#rep .rh span{font-size:11px;letter-spacing:.14em;font-weight:700}
@@ -79,6 +85,7 @@ h2{font-size:15px;margin:0 0 8px}
 <body>
 <main>
 <h1><span class="n1">ERBELE</span><span class="n2">CONTROLE FINANCEIRO</span></h1>
+<div id="bkb" class="card" hidden style="border-color:var(--ac)"><b>Backup semanal</b><div id="bkt" style="color:var(--mut);margin:4px 0 10px"></div><div class="bk"><button id="bkn">Salvar agora</button><button class="o2" id="bkl">Depois</button></div></div>
 <div class="nav"><button id="prev" aria-label="Mês anterior">‹</button><b id="mes"></b><button id="next" aria-label="Próximo mês">›</button></div>
 <div class="sum">
 <div><small>Entradas</small><span class="big in" id="tin"></span></div>
@@ -105,7 +112,9 @@ h2{font-size:15px;margin:0 0 8px}
 <div class="card"><h2>Backup dos dados</h2><div class="bk"><button id="bks">Salvar backup</button><button class="o2" id="bkr">Restaurar backup</button></div><input id="bkf" type="file" accept=".json,application/json" hidden><small id="bkm" style="display:block;color:var(--mut);margin-top:8px">Salve um backup de tempos em tempos. Ele guarda todos os seus lançamentos em um arquivo.</small></div>
 <div class="card"><h2>Segurança</h2><div class="sk" id="secb"></div><small id="secm" style="display:block;color:var(--mut);margin-top:8px"></small></div>
 </main>
-<div id="lock" hidden><b class="lt">ERBELE</b><div id="ltit"></div><div id="ldots"><i></i><i></i><i></i><i></i></div><div id="lmsg"></div><div id="lkp"></div><div class="lr"><button id="lbio">Usar digital</button><button id="lcan">Cancelar</button><button id="lfor">Esqueci a senha</button></div></div>
+<div id="lock" hidden><b class="lt">ERBELE</b><div id="ltit"></div><div id="ldots"><i></i><i></i><i></i><i></i></div><div id="lmsg"></div><div id="lkp"></div><div id="rp" hidden><input id="rin" inputmode="numeric" maxlength="9" placeholder="Código de 8 dígitos"><button id="rgo">Confirmar código</button><button id="rwipe">Apagar tudo e recomeçar</button><button id="rbk">Voltar</button></div>
+<div class="lr" id="llr"><button id="lbio">Usar digital</button><button id="lcan">Cancelar</button><button id="lfor">Esqueci a senha</button></div></div>
+<div id="rc" hidden><b class="lt">ERBELE</b><div>Seu código de recuperação</div><div id="rcc"></div><div class="rcs">Anote em papel e guarde em lugar seguro. Se esquecer a senha, ele permite criar outra sem perder os lançamentos. Este código não será mostrado de novo.</div><button id="rok">Anotei o código</button></div>
 <div id="rep"></div>
 <div class="ov" id="ov" hidden><div class="mod"><h2>Editar lançamento</h2>
 <input id="ed" placeholder="Descrição"><input id="ev" type="number" inputmode="decimal" step="0.01" min="0" placeholder="Valor (R$)"><select id="ec"></select><input id="edt" type="date"><input id="eh" type="time">
@@ -190,10 +199,10 @@ l.forEach(function(x){var i=x.tipo==="in";h+='<div class="l"><span>'+(x.hora||"-
 $("rep").innerHTML=h;window.print()}
 $("pdf").onclick=gerar;
 function bkMsg(t){$("bkm").textContent=t}
-$("bks").onclick=function(){try{var j=JSON.stringify({app:"ERBELE",v:1,data:today(),itens:items},null,1);var b=new Blob([j],{type:"application/json"}),u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download="erbele-backup-"+today()+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);bkMsg("Backup gerado ("+items.length+" lançamentos). Procure o arquivo na pasta Downloads.")}catch(e){bkMsg("Não foi possível gerar o backup.")}};
+$("bks").onclick=function(){try{var j=JSON.stringify({app:"ERBELE",v:1,data:today(),itens:items},null,1);var b=new Blob([j],{type:"application/json"}),u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download="erbele-backup-"+today()+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);lss("erbele-bk",String(Date.now()));bkBanner();bkMsg("Backup gerado ("+items.length+" lançamentos). Procure o arquivo na pasta Downloads.")}catch(e){bkMsg("Não foi possível gerar o backup.")}};
 $("bkr").onclick=function(){$("bkf").click()};
 $("bkf").onchange=function(){var f=this.files&&this.files[0];if(!f)return;var rd=new FileReader();rd.onload=function(){try{var o=JSON.parse(rd.result),l=Array.isArray(o)?o:o.itens;if(!Array.isArray(l))throw 0;var ids={};items.forEach(function(x){ids[x.id]=1});var n=0;l.forEach(function(x){if(x&&x.id&&(x.tipo==="in"||x.tipo==="out")&&Number(x.valor)>0&&typeof x.data==="string"&&!ids[x.id]){items.push({id:x.id,tipo:x.tipo,desc:String(x.desc||x.cat||""),valor:Number(x.valor),cat:String(x.cat||"Outros"),data:x.data,hora:x.hora||""});ids[x.id]=1;n++}});save();render();bkMsg(n+" lançamento(s) restaurado(s)"+(l.length-n>0?" ("+(l.length-n)+" já existiam).":"."))}catch(e){bkMsg("Arquivo inválido. Escolha um backup do ERBELE (.json).")}$("bkf").value=""};rd.readAsText(f)};
-var PK="erbele-pin",CK="erbele-cred",lmode="unlock",act="",buf="",tmp="",bio=false,tries=0,lockedUntil=0,lastHide=0;
+var RK="erbele-rec",PK="erbele-pin",CK="erbele-cred",lmode="unlock",act="",buf="",tmp="",bio=false,tries=0,lockedUntil=0,lastHide=0;
 function ls(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function lss(k,v){try{if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}}
 async function hp(pin,salt){var t=salt+":"+pin;try{var b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,"0")}).join("")}catch(e){var h=5381;for(var i=0;i<t.length;i++)h=(h*33)^t.charCodeAt(i);return "f"+(h>>>0)}}
@@ -204,29 +213,44 @@ function rnd(n){var a=new Uint8Array(n);crypto.getRandomValues(a);return a}
 function dots(){var d=$("ldots").children;for(var i=0;i<4;i++)d[i].className=i<buf.length?"on":""}
 function lmsg(t){$("lmsg").textContent=t||""}
 function secm(t){$("secm").textContent=t||""}
-function showLock(m){lmode=m;buf="";tmp="";dots();var T={unlock:"Digite sua senha",verifyOld:"Digite a senha atual",new1:"Crie uma senha de 4 dígitos",new2:"Confirme a nova senha"};$("ltit").textContent=T[m];lmsg();$("lock").hidden=false;$("lcan").hidden=(m==="unlock");$("lbio").hidden=!(m==="unlock"&&bio&&ls(CK));$("lfor").hidden=(m!=="unlock")}
-function unlock(){$("lock").hidden=true;buf="";tries=0;lmsg()}
+function showLock(m){lmode=m;buf="";tmp="";dots();var T={unlock:"Digite sua senha",verifyOld:"Digite a senha atual",new1:"Crie uma senha de 4 dígitos",new2:"Confirme a nova senha"};$("ltit").textContent=T[m];lmsg();$("lock").hidden=false;$("rp").hidden=true;$("lkp").hidden=false;$("ldots").hidden=false;$("llr").hidden=false;$("lcan").hidden=(m==="unlock"||act==="reset");$("lbio").hidden=!(m==="unlock"&&bio&&ls(CK));$("lfor").hidden=(m!=="unlock")}
+function stamp(){try{sessionStorage.setItem("erbele-t",String(Date.now()))}catch(e){}}
+function fresh(){try{var t=+sessionStorage.getItem("erbele-t");return t>0&&Date.now()-t<60000}catch(e){return false}}
+setInterval(function(){if($("lock").hidden&&!document.hidden)stamp()},10000);
+function unlock(){$("lock").hidden=true;buf="";tries=0;lmsg();stamp()}
 async function press(d){if(Date.now()<lockedUntil){lmsg("Aguarde "+Math.ceil((lockedUntil-Date.now())/1000)+" s para tentar de novo.");return}
 if(buf.length>=4)return;buf+=d;dots();if(buf.length<4)return;
 var pin=buf;
 if(lmode==="new1"){tmp=pin;lmode="new2";buf="";$("ltit").textContent="Confirme a nova senha";setTimeout(dots,120);return}
-if(lmode==="new2"){if(pin===tmp){var salt=Array.from(rnd(8)).map(function(x){return x.toString(16)}).join("");lss(PK,JSON.stringify({s:salt,h:await hp(pin,salt)}));unlock();secUI();secm("Senha criada.")}else{showLock("new1");lmsg("As senhas não conferem. Tente de novo.")}return}
+if(lmode==="new2"){if(pin===tmp){var salt=Array.from(rnd(8)).map(function(x){return x.toString(16)}).join("");lss(PK,JSON.stringify({s:salt,h:await hp(pin,salt)}));act="";unlock();secUI();secm("Senha criada.");issueCode()}else{showLock("new1");lmsg("As senhas não conferem. Tente de novo.")}return}
 var o={};try{o=JSON.parse(ls(PK)||"{}")}catch(e){}
 var ok=o.h&&(await hp(pin,o.s))===o.h;
-if(ok){tries=0;if(lmode==="unlock")unlock();else if(act==="remove"){lss(PK,null);lss(CK,null);unlock();secUI();secm("Senha removida.")}else showLock("new1")}
+if(ok){tries=0;if(lmode==="unlock")unlock();else if(act==="remove"){lss(PK,null);lss(CK,null);lss(RK,null);unlock();secUI();secm("Senha removida.")}else if(act==="newcode"){unlock();issueCode()}else showLock("new1")}
 else{tries++;buf="";dots();lmsg("Senha incorreta.");if(tries>=5){lockedUntil=Date.now()+30000;tries=0;lmsg("Muitas tentativas. Aguarde 30 s.")}}}
 async function bioCheck(){try{bio=!!(window.PublicKeyCredential&&(await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()))}catch(e){bio=false}}
 async function bioEnable(){try{var c=await navigator.credentials.create({publicKey:{challenge:rnd(32),rp:{name:"ERBELE"},user:{id:rnd(16),name:"erbele",displayName:"ERBELE"},pubKeyCredParams:[{type:"public-key",alg:-7},{type:"public-key",alg:-257}],authenticatorSelection:{authenticatorAttachment:"platform",userVerification:"required"},timeout:60000}});lss(CK,b64(c.rawId));secUI();secm("Digital ativada.")}catch(e){secm("Não foi possível ativar a digital neste aparelho.")}}
 async function bioAuth(){try{await navigator.credentials.get({publicKey:{challenge:rnd(32),allowCredentials:[{type:"public-key",id:ub64(ls(CK)),transports:["internal"]}],userVerification:"required",timeout:60000}});unlock()}catch(e){lmsg("Digital não reconhecida. Use a senha.")}}
 function secUI(){var b=$("secb");b.innerHTML="";function add(t,f){var x=document.createElement("button");x.textContent=t;x.onclick=f;b.appendChild(x)}
 if(!hasPin())add("Criar senha de 4 dígitos",function(){act="new";showLock("new1")});
-else{add("Alterar senha",function(){act="change";showLock("verifyOld")});add("Remover senha",function(){act="remove";showLock("verifyOld")});
+else{add("Alterar senha",function(){act="change";showLock("verifyOld")});add("Remover senha",function(){act="remove";showLock("verifyOld")});add("Novo código de recuperação",function(){act="newcode";showLock("verifyOld")});
 if(bio)add(ls(CK)?"Desativar digital":"Ativar digital",function(){if(ls(CK)){lss(CK,null);secUI();secm("Digital desativada.")}else bioEnable()})}}
 (function(){var k=$("lkp");["1","2","3","4","5","6","7","8","9","","0","⌫"].forEach(function(t){if(!t){k.appendChild(document.createElement("span"));return}var b=document.createElement("button");b.textContent=t;b.onclick=function(){if(t==="⌫"){buf=buf.slice(0,-1);dots()}else press(t)};k.appendChild(b)})})();
 $("lcan").onclick=function(){$("lock").hidden=true;buf=""};
 $("lbio").onclick=function(){if(ls(CK))bioAuth()};
-$("lfor").onclick=function(){if(confirm("Esqueci a senha apaga a senha E TODOS os lançamentos deste aparelho. Depois você pode restaurar um backup. Continuar?")){items=[];save();lss(PK,null);lss(CK,null);unlock();render();secUI();secm("Senha e lançamentos apagados.")}};
-document.addEventListener("visibilitychange",function(){if(document.hidden){lastHide=Date.now()}else if(hasPin()&&$("lock").hidden&&lastHide&&Date.now()-lastHide>60000){showLock("unlock");if(bio&&ls(CK))bioAuth()}});
+function newCode(){var n=rnd(4),v=((n[0]*16777216)+(n[1]<<16)+(n[2]<<8)+n[3])%100000000;return String(v).padStart(8,"0")}
+async function issueCode(){var c=newCode(),salt=Array.from(rnd(8)).map(function(x){return x.toString(16)}).join("");lss(RK,JSON.stringify({s:salt,h:await hp(c,salt)}));$("rcc").textContent=c.slice(0,4)+" "+c.slice(4);$("rc").hidden=false}
+$("rok").onclick=function(){$("rc").hidden=true;$("rcc").textContent=""};
+$("lfor").onclick=function(){if(Date.now()<lockedUntil){lmsg("Aguarde um pouco para tentar de novo.");return}
+$("rp").hidden=false;$("lkp").hidden=true;$("ldots").hidden=true;$("llr").hidden=true;$("rin").value="";$("ltit").textContent=ls(RK)?"Digite o código de recuperação":"Você não criou um código de recuperação";lmsg();$("rgo").hidden=!ls(RK);$("rin").hidden=!ls(RK)};
+$("rbk").onclick=function(){showLock("unlock")};
+$("rgo").onclick=async function(){var o={};try{o=JSON.parse(ls(RK)||"{}")}catch(e){}var c=$("rin").value.replace(/\D/g,"");if(c.length===8&&o.h&&(await hp(c,o.s))===o.h){tries=0;act="reset";showLock("new1");lmsg("Código aceito. Crie uma nova senha.")}else{tries++;lmsg("Código incorreto.");if(tries>=5){lockedUntil=Date.now()+30000;tries=0;lmsg("Muitas tentativas. Aguarde 30 s.")}}};
+$("rwipe").onclick=function(){if(confirm("Isso apaga a senha E TODOS os lançamentos deste aparelho. Depois você pode restaurar um backup. Continuar?")){items=[];save();lss(PK,null);lss(CK,null);lss(RK,null);act="";unlock();render();secUI();secm("Senha e lançamentos apagados.")}};
+function bkBanner(){var now=Date.now(),first=+ls("erbele-first");if(!first){first=now;lss("erbele-first",String(now))}var lb=+ls("erbele-bk"),last=lb||first,snz=+ls("erbele-snz")||0;
+var due=items.length>0&&now-last>7*864e5&&now>snz;$("bkb").hidden=!due;if(due)$("bkt").textContent=(lb?"Faz "+Math.floor((now-last)/864e5)+" dias desde o último backup.":"Você ainda não salvou nenhum backup.")+" Salve agora para não perder seus lançamentos."}
+$("bkn").onclick=function(){$("bks").onclick()};
+$("bkl").onclick=function(){lss("erbele-snz",String(Date.now()+864e5));$("bkb").hidden=true};
+
+document.addEventListener("visibilitychange",function(){if(document.hidden){lastHide=Date.now();if($("lock").hidden)stamp()}else if(hasPin()&&$("lock").hidden&&lastHide&&Date.now()-lastHide>60000){showLock("unlock");if(bio&&ls(CK))bioAuth()}});
 $("bi").onclick=function(){setTipo("in")};$("bo").onclick=function(){setTipo("out")};
 $("prev").onclick=function(){cur.setMonth(cur.getMonth()-1);render()};
 $("next").onclick=function(){cur.setMonth(cur.getMonth()+1);render()};
@@ -239,7 +263,7 @@ items.push({id:Date.now(),tipo:tipo,desc:ds||c,valor:v,cat:c,data:d,hora:agora()
 save();$("desc").value="";$("val").value="";cur=new Date(d+"T12:00:00");cur.setDate(1);render()};
 $("data").value=today();load();setTipo("in");render();
 $("pa").value=$("pb").value=today();pv();
-if(hasPin())showLock("unlock");
+if(hasPin()&&!fresh())showLock("unlock");bkBanner();
 (async function(){await bioCheck();if(hasPin()&&!$("lock").hidden&&lmode==="unlock"){$("lbio").hidden=!(bio&&ls(CK));if(bio&&ls(CK))bioAuth()}secUI()})();
 (async function(){try{if(typeof claude!=="undefined")dl=await claude.use("downloads")}catch(e){dl=null}})();
 (async function(){try{if(typeof claude!=="undefined"){ai=await claude.use("sample");if(ai)cats()}}catch(e){ai=null}})();
