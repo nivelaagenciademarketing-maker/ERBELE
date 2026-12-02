@@ -59,6 +59,17 @@ h2{font-size:15px;margin:0 0 8px}
 .mod button{width:100%;padding:12px;border-radius:10px;font-size:16px;font-weight:700;margin-top:6px}
 .dl{border:1px solid var(--out);background:none;color:var(--out)}
 .cn{border:1px solid var(--bd);background:none;color:var(--tx)}
+.bk{display:flex;gap:8px}.bk button{flex:1;padding:12px;border-radius:10px;font-weight:700;font-size:16px;border:1px solid var(--ac);background:var(--ac);color:#fff}.bk button.o2{background:none;color:var(--ac)}
+#lock{position:fixed;inset:0;z-index:50;background:linear-gradient(135deg,#2f3fd6,#6d28d9);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:env(safe-area-inset-top,0px) 16px env(safe-area-inset-bottom,0px)}
+#lock .lt{font-size:34px;font-weight:900;letter-spacing:.04em}
+#ltit{font-size:16px;font-weight:600}
+#ldots{display:flex;gap:14px}#ldots i{width:16px;height:16px;border-radius:50%;border:2px solid #fff}#ldots i.on{background:#fff}
+#lmsg{min-height:20px;font-size:14px;color:#ffd7d7;text-align:center}
+#lkp{display:grid;grid-template-columns:repeat(3,72px);gap:12px}
+#lkp button{height:72px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:26px;font-weight:700}
+#lkp button:active{background:rgba(255,255,255,.38)}
+.lr{display:flex;gap:16px;flex-wrap:wrap;justify-content:center}.lr button{background:none;border:0;color:#fff;text-decoration:underline;font-size:15px;padding:8px}
+.sk{display:grid;grid-template-columns:1fr 1fr;gap:8px}.sk button{padding:12px;border-radius:10px;font-weight:700;font-size:15px;border:1px solid var(--ac);background:var(--ac);color:#fff}
 #rep{display:none}
 @media print{body>*:not(#rep){display:none!important}#rep{display:block!important;color:#000;font:13px/1.4 system-ui,sans-serif}body{background:#fff}
 #rep .rh{background:#4f3fd8;color:#fff;padding:14px;border-radius:8px;margin-bottom:12px;-webkit-print-color-adjust:exact;print-color-adjust:exact}#rep .rh b{display:block;font-size:26px;font-weight:900;letter-spacing:.04em}#rep .rh span{font-size:11px;letter-spacing:.14em;font-weight:700}
@@ -91,7 +102,10 @@ h2{font-size:15px;margin:0 0 8px}
 <div id="pdates"><small id="la">De</small><input id="pa" type="date"><small id="lb">Até</small><input id="pb" type="date"></div>
 <small id="pr"></small>
 <button class="add" id="pdf">Salvar resumo em PDF</button><small style="display:block;color:var(--mut);margin-top:6px">Na tela que abrir, escolha “Salvar como PDF”.</small></div>
+<div class="card"><h2>Backup dos dados</h2><div class="bk"><button id="bks">Salvar backup</button><button class="o2" id="bkr">Restaurar backup</button></div><input id="bkf" type="file" accept=".json,application/json" hidden><small id="bkm" style="display:block;color:var(--mut);margin-top:8px">Salve um backup de tempos em tempos. Ele guarda todos os seus lançamentos em um arquivo.</small></div>
+<div class="card"><h2>Segurança</h2><div class="sk" id="secb"></div><small id="secm" style="display:block;color:var(--mut);margin-top:8px"></small></div>
 </main>
+<div id="lock" hidden><b class="lt">ERBELE</b><div id="ltit"></div><div id="ldots"><i></i><i></i><i></i><i></i></div><div id="lmsg"></div><div id="lkp"></div><div class="lr"><button id="lbio">Usar digital</button><button id="lcan">Cancelar</button><button id="lfor">Esqueci a senha</button></div></div>
 <div id="rep"></div>
 <div class="ov" id="ov" hidden><div class="mod"><h2>Editar lançamento</h2>
 <input id="ed" placeholder="Descrição"><input id="ev" type="number" inputmode="decimal" step="0.01" min="0" placeholder="Valor (R$)"><select id="ec"></select><input id="edt" type="date"><input id="eh" type="time">
@@ -175,6 +189,44 @@ h+='<div class="l dh"><b>'+fd(dt)+'</b><span>Entradas '+brl(a)+" · Saídas "+br
 l.forEach(function(x){var i=x.tipo==="in";h+='<div class="l"><span>'+(x.hora||"--:--")+" · "+esc(x.desc)+" <i>("+esc(x.cat)+')</i></span><b style="'+(i?G:R)+'">'+(i?"+ ":"- ")+brl(x.valor)+"</b></div>"})});
 $("rep").innerHTML=h;window.print()}
 $("pdf").onclick=gerar;
+function bkMsg(t){$("bkm").textContent=t}
+$("bks").onclick=function(){try{var j=JSON.stringify({app:"ERBELE",v:1,data:today(),itens:items},null,1);var b=new Blob([j],{type:"application/json"}),u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download="erbele-backup-"+today()+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);bkMsg("Backup gerado ("+items.length+" lançamentos). Procure o arquivo na pasta Downloads.")}catch(e){bkMsg("Não foi possível gerar o backup.")}};
+$("bkr").onclick=function(){$("bkf").click()};
+$("bkf").onchange=function(){var f=this.files&&this.files[0];if(!f)return;var rd=new FileReader();rd.onload=function(){try{var o=JSON.parse(rd.result),l=Array.isArray(o)?o:o.itens;if(!Array.isArray(l))throw 0;var ids={};items.forEach(function(x){ids[x.id]=1});var n=0;l.forEach(function(x){if(x&&x.id&&(x.tipo==="in"||x.tipo==="out")&&Number(x.valor)>0&&typeof x.data==="string"&&!ids[x.id]){items.push({id:x.id,tipo:x.tipo,desc:String(x.desc||x.cat||""),valor:Number(x.valor),cat:String(x.cat||"Outros"),data:x.data,hora:x.hora||""});ids[x.id]=1;n++}});save();render();bkMsg(n+" lançamento(s) restaurado(s)"+(l.length-n>0?" ("+(l.length-n)+" já existiam).":"."))}catch(e){bkMsg("Arquivo inválido. Escolha um backup do ERBELE (.json).")}$("bkf").value=""};rd.readAsText(f)};
+var PK="erbele-pin",CK="erbele-cred",lmode="unlock",act="",buf="",tmp="",bio=false,tries=0,lockedUntil=0,lastHide=0;
+function ls(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function lss(k,v){try{if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}}
+async function hp(pin,salt){var t=salt+":"+pin;try{var b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,"0")}).join("")}catch(e){var h=5381;for(var i=0;i<t.length;i++)h=(h*33)^t.charCodeAt(i);return "f"+(h>>>0)}}
+function hasPin(){return !!ls(PK)}
+function b64(a){var s="";new Uint8Array(a).forEach(function(c){s+=String.fromCharCode(c)});return btoa(s)}
+function ub64(s){return Uint8Array.from(atob(s),function(c){return c.charCodeAt(0)})}
+function rnd(n){var a=new Uint8Array(n);crypto.getRandomValues(a);return a}
+function dots(){var d=$("ldots").children;for(var i=0;i<4;i++)d[i].className=i<buf.length?"on":""}
+function lmsg(t){$("lmsg").textContent=t||""}
+function secm(t){$("secm").textContent=t||""}
+function showLock(m){lmode=m;buf="";tmp="";dots();var T={unlock:"Digite sua senha",verifyOld:"Digite a senha atual",new1:"Crie uma senha de 4 dígitos",new2:"Confirme a nova senha"};$("ltit").textContent=T[m];lmsg();$("lock").hidden=false;$("lcan").hidden=(m==="unlock");$("lbio").hidden=!(m==="unlock"&&bio&&ls(CK));$("lfor").hidden=(m!=="unlock")}
+function unlock(){$("lock").hidden=true;buf="";tries=0;lmsg()}
+async function press(d){if(Date.now()<lockedUntil){lmsg("Aguarde "+Math.ceil((lockedUntil-Date.now())/1000)+" s para tentar de novo.");return}
+if(buf.length>=4)return;buf+=d;dots();if(buf.length<4)return;
+var pin=buf;
+if(lmode==="new1"){tmp=pin;lmode="new2";buf="";$("ltit").textContent="Confirme a nova senha";setTimeout(dots,120);return}
+if(lmode==="new2"){if(pin===tmp){var salt=Array.from(rnd(8)).map(function(x){return x.toString(16)}).join("");lss(PK,JSON.stringify({s:salt,h:await hp(pin,salt)}));unlock();secUI();secm("Senha criada.")}else{showLock("new1");lmsg("As senhas não conferem. Tente de novo.")}return}
+var o={};try{o=JSON.parse(ls(PK)||"{}")}catch(e){}
+var ok=o.h&&(await hp(pin,o.s))===o.h;
+if(ok){tries=0;if(lmode==="unlock")unlock();else if(act==="remove"){lss(PK,null);lss(CK,null);unlock();secUI();secm("Senha removida.")}else showLock("new1")}
+else{tries++;buf="";dots();lmsg("Senha incorreta.");if(tries>=5){lockedUntil=Date.now()+30000;tries=0;lmsg("Muitas tentativas. Aguarde 30 s.")}}}
+async function bioCheck(){try{bio=!!(window.PublicKeyCredential&&(await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()))}catch(e){bio=false}}
+async function bioEnable(){try{var c=await navigator.credentials.create({publicKey:{challenge:rnd(32),rp:{name:"ERBELE"},user:{id:rnd(16),name:"erbele",displayName:"ERBELE"},pubKeyCredParams:[{type:"public-key",alg:-7},{type:"public-key",alg:-257}],authenticatorSelection:{authenticatorAttachment:"platform",userVerification:"required"},timeout:60000}});lss(CK,b64(c.rawId));secUI();secm("Digital ativada.")}catch(e){secm("Não foi possível ativar a digital neste aparelho.")}}
+async function bioAuth(){try{await navigator.credentials.get({publicKey:{challenge:rnd(32),allowCredentials:[{type:"public-key",id:ub64(ls(CK)),transports:["internal"]}],userVerification:"required",timeout:60000}});unlock()}catch(e){lmsg("Digital não reconhecida. Use a senha.")}}
+function secUI(){var b=$("secb");b.innerHTML="";function add(t,f){var x=document.createElement("button");x.textContent=t;x.onclick=f;b.appendChild(x)}
+if(!hasPin())add("Criar senha de 4 dígitos",function(){act="new";showLock("new1")});
+else{add("Alterar senha",function(){act="change";showLock("verifyOld")});add("Remover senha",function(){act="remove";showLock("verifyOld")});
+if(bio)add(ls(CK)?"Desativar digital":"Ativar digital",function(){if(ls(CK)){lss(CK,null);secUI();secm("Digital desativada.")}else bioEnable()})}}
+(function(){var k=$("lkp");["1","2","3","4","5","6","7","8","9","","0","⌫"].forEach(function(t){if(!t){k.appendChild(document.createElement("span"));return}var b=document.createElement("button");b.textContent=t;b.onclick=function(){if(t==="⌫"){buf=buf.slice(0,-1);dots()}else press(t)};k.appendChild(b)})})();
+$("lcan").onclick=function(){$("lock").hidden=true;buf=""};
+$("lbio").onclick=function(){if(ls(CK))bioAuth()};
+$("lfor").onclick=function(){if(confirm("Esqueci a senha apaga a senha E TODOS os lançamentos deste aparelho. Depois você pode restaurar um backup. Continuar?")){items=[];save();lss(PK,null);lss(CK,null);unlock();render();secUI();secm("Senha e lançamentos apagados.")}};
+document.addEventListener("visibilitychange",function(){if(document.hidden){lastHide=Date.now()}else if(hasPin()&&$("lock").hidden&&lastHide&&Date.now()-lastHide>60000){showLock("unlock");if(bio&&ls(CK))bioAuth()}});
 $("bi").onclick=function(){setTipo("in")};$("bo").onclick=function(){setTipo("out")};
 $("prev").onclick=function(){cur.setMonth(cur.getMonth()-1);render()};
 $("next").onclick=function(){cur.setMonth(cur.getMonth()+1);render()};
@@ -187,6 +239,8 @@ items.push({id:Date.now(),tipo:tipo,desc:ds||c,valor:v,cat:c,data:d,hora:agora()
 save();$("desc").value="";$("val").value="";cur=new Date(d+"T12:00:00");cur.setDate(1);render()};
 $("data").value=today();load();setTipo("in");render();
 $("pa").value=$("pb").value=today();pv();
+if(hasPin())showLock("unlock");
+(async function(){await bioCheck();if(hasPin()&&!$("lock").hidden&&lmode==="unlock"){$("lbio").hidden=!(bio&&ls(CK));if(bio&&ls(CK))bioAuth()}secUI()})();
 (async function(){try{if(typeof claude!=="undefined")dl=await claude.use("downloads")}catch(e){dl=null}})();
 (async function(){try{if(typeof claude!=="undefined"){ai=await claude.use("sample");if(ai)cats()}}catch(e){ai=null}})();
 })();
