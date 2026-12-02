@@ -1,4 +1,4 @@
-var C="erbele-v2",F=["./","./index.html","./manifest.webmanifest","./icon-192.png","./icon-512.png"];
+var C="erbele-v4",F=["./","./index.html","./manifest.webmanifest","./icon-192.png","./icon-512.png","./icon-maskable-512.png"];
 self.addEventListener("install",function(e){e.waitUntil(caches.open(C).then(function(c){return c.addAll(F)}));self.skipWaiting()});
 self.addEventListener("activate",function(e){e.waitUntil(caches.keys().then(function(k){return Promise.all(k.filter(function(n){return n!==C}).map(function(n){return caches.delete(n)}))}));self.clients.claim()});
 self.addEventListener("fetch",function(e){var r=e.request;if(r.method!=="GET")return;
